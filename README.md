@@ -108,3 +108,32 @@ too shallow, or ran out of budget, to see which config knob (`max_steps`,
 uv sync
 uv run pytest
 ```
+
+A `Makefile` wraps the same commands (everything runs through `uv`, so no
+virtualenv needs activating first). `make` on its own lists the targets:
+
+```bash
+make sync                       # install runtime + dev dependencies
+make test                       # run the test suite
+make run Q="where is retry?"    # ask a question; ARGS="--trace" for tool calls
+make lint                       # ruff check, fetched on demand
+```
+
+## Build
+
+```bash
+make build     # wheel + sdist into dist/
+make binary    # standalone executable into dist/ (ask, or ask.exe on Windows)
+make install   # install `ask` on PATH as a uv tool (make uninstall removes it)
+make clean     # remove dist/, build/ and caches
+```
+
+`make build` produces the usual `dist/ask_py-<version>-py3-none-any.whl` and
+sdist, installable anywhere with a Python 3.11+ interpreter. `make binary`
+freezes the CLI with [PyInstaller](https://pyinstaller.org) into one
+self-contained file that needs no Python at all — it wraps
+`packaging/entrypoint.py`, which is just the `ask` console script spelled as
+a module PyInstaller can freeze. PyInstaller is pulled in for that build only
+(`uv run --with pyinstaller`) and is not a project dependency. Either way the
+binary still talks to a running Ollama; only Python is bundled, not the
+model.
